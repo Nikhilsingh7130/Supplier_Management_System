@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+          --bg: #0f172a;
+          --card: #111827;
+          --accent: #6366f1;
+          --accent-hover: #4f46e5;
+          --text: #e5e7eb;
+          --muted: #9ca3af;
+          --danger: #ef4444;
+          --success: #22c55e;
+          --border: #1f2937;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          min-height: 100vh;
+          font-family: "Segoe UI", system-ui, sans-serif;
+          background: linear-gradient(135deg, #020617, #0f172a);
+          color: var(--text);
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          padding: 40px 16px;
+        }
+
+        .app {
+          width: 100%;
+          max-width: 900px;
+        }
+
+        h1 {
+          text-align: center;
+          margin-bottom: 6px;
+          font-size: 28px;
+        }
+
+        .subtitle {
+          text-align: center;
+          color: var(--muted);
+          margin-bottom: 30px;
+        }
+
+        .grid {
+          display: grid;
+          grid-template-columns: 320px 1fr;
+          gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+          .grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .card {
+          background: var(--card);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: 20px;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card h2 {
+          margin-top: 0;
+          margin-bottom: 16px;
+          font-size: 18px;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 6px;
+          font-size: 14px;
+          color: var(--muted);
+        }
+
+        input {
+          width: 100%;
+          padding: 10px 12px;
+          margin-bottom: 14px;
+          border-radius: 8px;
+          border: 1px solid var(--border);
+          background: #020617;
+          color: var(--text);
+          font-size: 14px;
+        }
+
+        input:focus {
+          outline: none;
+          border-color: var(--accent);
+        }
+
+        button {
+          border: none;
+          border-radius: 8px;
+          padding: 10px 14px;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        button:active {
+          transform: scale(0.97);
+        }
+
+        .btn-primary {
+          background: var(--accent);
+          color: white;
+          width: 100%;
+        }
+
+        .btn-primary:hover {
+          background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+          background: #020617;
+          color: var(--text);
+          border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+          background: var(--danger);
+          color: white;
+        }
+
+        .btn-danger:hover {
+          opacity: 0.9;
+        }
+
+        .actions {
+          display: flex;
+          gap: 8px;
+        }
+
+        ul {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        li {
+          background: #020617;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 14px;
+          margin-bottom: 10px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .student-info {
+          font-size: 14px;
+        }
+
+        .student-info span {
+          display: block;
+          color: var(--muted);
+          font-size: 13px;
+        }
+
+        .empty {
+          text-align: center;
+          color: var(--muted);
+          padding: 30px 0;
+        }
+
+        footer {
+          text-align: center;
+          margin-top: 30px;
+          color: var(--muted);
+          font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <h1>Supplier Management System</h1>
+    <p class="subtitle">Spring Boot REST API + HTML Frontend</p>
+
+    <div class="grid">
+
+        <!-- ADD STUDENT -->
+        <div class="card">
+            <h2>Add Supplier</h2>
+
+            <label>ID</label>
+            <input id="roll" type="number" placeholder="e.g. 101">
+
+            <label>Name</label>
+            <input id="name" type="text" placeholder="e.g. Nikhil Singh">
+
+            <label>Contact</label>
+            <input id="branch" type="text" placeholder="e.g. +8586685697">
+
+            <button class="btn-primary" onclick="addStudent()">Add Supplier</button>
+        </div>
+
+        <!-- STUDENT LIST -->
+        <div class="card">
+            <h2>Suppliers</h2>
+            <button class="btn-secondary" onclick="loadStudents()">Load Suppliers</button>
+
+            <ul id="list"></ul>
+            <div id="empty" class="empty" style="display:none;">No Suppliers found</div>
+        </div>
+
+    </div>
+
+    <footer>
+        © Supplier Management REST API Demo | Spring Boot Project
+    </footer>
+</div>
+
+<script>
+    const API = "http://localhost:8080/students";
+    let students = [];
+
+    // ADD
+    function addStudent() {
+      const roll = rollInput().value;
+      const name = nameInput().value;
+      const branch = branchInput().value;
+
+      if (!roll || !name || !branch) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roll: Number(roll),
+          name,
+          branch
+        })
+      })
+      .then(res => res.json())
+      .then(() => {
+        clearForm();
+        loadStudents();
+      });
+    }
+
+    // LOAD
+    function loadStudents() {
+      fetch(API)
+        .then(res => res.json())
+        .then(data => {
+          students = data;
+          renderList();
+        });
+    }
+
+    // RENDER
+    function renderList() {
+      const list = document.getElementById("list");
+      const empty = document.getElementById("empty");
+      list.innerHTML = "";
+
+      if (students.length === 0) {
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
+
+      students.forEach(s => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="student-info">
+            <strong>${s.roll} - ${s.name}</strong>
+            <span>${s.branch}</span>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="editStudent(${s.roll})">Edit</button>
+            <button class="btn-danger" onclick="deleteStudent(${s.roll})">Delete</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // EDIT
+    function editStudent(roll) {
+      const s = students.find(st => st.roll === roll);
+      if (!s) return;
+
+      const newName = prompt("Enter new name", s.name);
+      if (newName === null) return;
+
+      const newBranch = prompt("Enter new contact", s.branch);
+      if (newBranch === null) return;
+
+      fetch(API + "/" + roll, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newName,
+          branch: newBranch
+        })
+      }).then(() => loadStudents());
+    }
+
+    // DELETE
+    function deleteStudent(roll) {
+      if (!confirm("Delete supplier with ID " + roll + "?")) return;
+      fetch(API + "/" + roll, { method: "DELETE" })
+        .then(() => loadStudents());
+    }
+
+    // HELPERS
+    function clearForm() {
+      rollInput().value = "";
+      nameInput().value = "";
+      branchInput().value = "";
+    }
+    function rollInput(){ return document.getElementById("roll"); }
+    function nameInput(){ return document.getElementById("name"); }
+    function branchInput(){ return document.getElementById("branch"); }
+</script>
+
+</body>
+</html>
